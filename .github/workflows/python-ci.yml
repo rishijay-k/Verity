@@ -1,0 +1,26 @@
+name: Static quality checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned lint tool
+        run: python -m pip install ruff==0.17.8
+      - name: Lint
+        run: python -m ruff check .
+      - name: Compile Python source
+        run: python -m compileall -q app scripts tests
+      - name: Benchmark scoring self-test
+        run: python scripts/demo_benchmark.py --self-test
